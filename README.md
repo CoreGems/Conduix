@@ -92,7 +92,7 @@ Lessons from wiring Conduix into an existing OpenAI client:
   `web_search_call` items.
 - **Build pickers from `/v1/models`.** It lists the plan's real models and
   each model's valid `efforts`. Offering an effort a model doesn't support
-  (e.g. `max` on `gpt-5.5`) gets a 400.
+  (e.g. `ultra` on `gpt-6-luna`) gets a 400.
 - **Nothing extra to strip.** JSON mode and web-search options
   (`search_context_size`, `user_location`) are accepted, and unsupported
   sampling parameters are ignored.
@@ -156,7 +156,7 @@ Environment variables, or a `.env` file in the project root:
 | Variable                         | Default |
 | -------------------------------- | ------- |
 | `CONDUIX_HOST` / `CONDUIX_PORT`  | `127.0.0.1` / `8766` |
-| `CONDUIX_DEFAULT_MODEL`          | Codex's default (`gpt-6-astra`) |
+| `CONDUIX_DEFAULT_MODEL`          | Codex's default (`gpt-6.3-astra`) |
 | `CONDUIX_DEFAULT_EFFORT`         | The model's default effort |
 | `CONDUIX_DEFAULT_INSTRUCTIONS`   | None |
 | `CONDUIX_WEB_SEARCH_MODE`        | `live` (or `cached`) |

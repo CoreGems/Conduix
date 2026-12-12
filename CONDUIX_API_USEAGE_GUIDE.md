@@ -3,8 +3,8 @@
 How to connect a client to Conduix and use it.
 
 > **Status: v1.4, built and tested.** Everything below works against a live
-> ChatGPT plan (tested live on `openai-codex` 0.157.1; now pinned to 0.169.0,
-> where the offline tests pass and Chat Completions was checked live): Responses and Chat Completions,
+> ChatGPT plan (tested live on `openai-codex` 0.157.1; now pinned to 0.177.3,
+> where the offline and live backend tests pass and Chat Completions was checked live): Responses and Chat Completions,
 > streaming, three multi-turn styles, images, image generation, structured
 > output and JSON mode, function tools, web search, and (experimental) speech
 > and transcription. Model names and limits
@@ -49,7 +49,7 @@ The person running the server needs to have:
      "status": "ok",
      "version": "0.1.0",
      "codex": "ok",
-     "codex_version": "0.169.0",
+     "codex_version": "0.177.3",
      "logged_in": true,
      "account_type": "chatgpt",
      "plan_type": "plus",
@@ -336,16 +336,22 @@ Each model also reports `is_default`, `default_effort`, `efforts` and
 
 | Model | Default | Default effort | Supported `effort` |
 | ----- | ------- | -------------- | ------------------ |
-| `gpt-6-astra`   | ✅ | low    | low, medium, high, xhigh, max, ultra |
+| `gpt-6.3-astra` | ✅ | low    | low, medium, high, xhigh, max, ultra, persistent |
+| `gpt-6.2-sol`   |    | low    | low, medium, high, xhigh, max, ultra |
+| `gpt-6.2-astra` |    | low    | low, medium, high, xhigh, max, ultra |
+| `gpt-6.1-terra` |    | low    | low, medium, high, xhigh, max, ultra |
+| `gpt-6.1-sol`   |    | low    | low, medium, high, xhigh, max, ultra |
+| `gpt-6-astra`   |    | low    | low, medium, high, xhigh, max, ultra |
 | `gpt-6-sol`     |    | medium | low, medium, high, xhigh, max, ultra |
 | `gpt-6-luna`    |    | medium | low, medium, high, xhigh, max |
-| `gpt-5.6-sol`   |    | low    | low, medium, high, xhigh, max, ultra |
-| `gpt-5.6-terra` |    | medium | low, medium, high, xhigh, max, ultra |
 | `gpt-5.6-luna`  |    | medium | low, medium, high, xhigh, max |
-| `gpt-5.5`       |    | medium | low, medium, high, xhigh |
+
+`gpt-6.3-astra` (Codex 0.177.3 and later) is the only model with the
+`persistent` effort, and the only one whose `input_modalities` include
+`audio`. Conduix doesn't take audio input on the chat routes yet.
 
 If `model` is omitted, the server default is used (`CONDUIX_DEFAULT_MODEL`,
-or else Codex's default, `gpt-6-astra`). Always check `/v1/models`, because
+or else Codex's default, `gpt-6.3-astra`). Always check `/v1/models`, because
 the list depends on the plan. An unknown model returns **400**.
 
 Set how hard the model thinks with `reasoning.effort`:
@@ -359,12 +365,12 @@ r = client.responses.create(
 ```
 
 For Chat Completions, use `reasoning_effort="high"`. An effort level the model
-doesn't support returns **400** (for example `max` on `gpt-5.5`). To avoid
+doesn't support returns **400** (for example `ultra` on `gpt-6-luna`). To avoid
 that, offer only the values in the model's `efforts` list from `/v1/models`:
 
 ```python
 efforts = {m.id: m.model_extra["efforts"] for m in client.models.list()}
-# efforts["gpt-5.5"] == ["low", "medium", "high", "xhigh"]
+# efforts["gpt-6-luna"] == ["low", "medium", "high", "xhigh", "max"]
 ```
 
 Higher effort means slower responses and more of your plan quota used.
