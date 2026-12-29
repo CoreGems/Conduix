@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "app": "Conduix",
+  "folder": "D:\\mygems\\Conduix",
+  "description": "OpenAI-compatible local API server that routes requests through the logged-in Codex session, so usage bills to the ChatGPT subscription instead of an API key",
+  "updated": "2026-12-29",
+  "servers": [
+    {
+      "name": "api",
+      "purpose": "OpenAI wire-format API (Responses, Chat Completions, Images, Audio); clients use base_url http://127.0.0.1:8766/v1",
+      "type": "api",
+      "protocol": "http",
+      "host": "127.0.0.1",
+      "port": 8766,
+      "port_configured_in": "CONDUIX_PORT variable or .env (default in conduix/config.py), or the -Port flag of start_app.ps1",
+      "local_url": "http://127.0.0.1:8766",
+      "public_url": null,
+      "exposure": "local",
+      "hosted_on": "this PC",
+      "health_url": "http://127.0.0.1:8766/health",
+      "docs": "CONDUIX_API_USEAGE_GUIDE.md",
+      "start_command": ".\\start_app.ps1",
+      "autostart": "none",
+      "running_now": true,
+      "auth": { "type": "none", "env_var": null },
+      "key_endpoints": [
+        "POST /v1/responses - OpenAI Responses API (primary), streaming or not",
+        "POST /v1/chat/completions - OpenAI Chat Completions, streaming or not",
+        "POST /v1/images/generations - generate images",
+        "POST /v1/audio/speech - text-to-speech (experimental, needs CONDUIX_SPEECH=1)",
+        "POST /v1/audio/transcriptions - speech-to-text (experimental, needs CONDUIX_TRANSCRIPTION=1)",
+        "GET /v1/models - models available on the plan",
+        "GET /v1/models/{model_id} - one model, with its effort values",
+        "GET /v1/sessions - list active sessions",
+        "POST /v1/sessions - create a session",
+        "DELETE /v1/sessions/{session_id} - tear down a session",
+        "GET /health - liveness, Codex login, plan and usage",
+        "GET /docs - Swagger UI"
+      ],
+      "notes": "OpenAI SDKs require an api_key value, but any placeholder works. start_app.ps1 kills whatever holds the port before starting, which loses in-memory sessions and previous_response_id history; check /health first. The two audio endpoints are off by default and return 501 when off; whether they are on in the running server was not confirmed, because /health does not report it. The Codex app-server child process talks over stdio and has no port."
+    }
+  ],
+  "depends_on": [],
+  "notes": "Conduit (port 8765) is a sibling app that runs side by side; Conduix does not call it. No tunnel or public address for port 8766 was found in the local Cloudflare tunnel configs or Tailscale serve/funnel."
+}
